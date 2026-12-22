@@ -13,7 +13,7 @@
 			<string>Health XML File</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>export.xml</string>
+				<string>public.xml</string>
 			</array>
 		</dict>
 	</array>
@@ -38,9 +38,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Cuz you need it</string>
+	<string>Access health data for import.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Cuz you need it</string>
+	<string>Write your selected health export to Apple Health.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

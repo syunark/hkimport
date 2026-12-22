@@ -1,0 +1,34 @@
+name: Build HKImport IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for physical iOS devices
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -project HKImport.xcodeproj -scheme HKImport -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" ENABLE_USER_SCRIPT_SANDBOXING=NO build
+      - name: Package IPA for re-signing
+        run: |
+          set -euo pipefail
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/HKImport.app Payload/
+          codesign --force --sign - --entitlements HKImport/HKImport.entitlements Payload/HKImport.app
+          codesign -d --entitlements :- Payload/HKImport.app
+          zip -qry HKImport.ipa Payload
+          unzip -t HKImport.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HKImport-IPA
+          path: HKImport.ipa
+          if-no-files-found: error

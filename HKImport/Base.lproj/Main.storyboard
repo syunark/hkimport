@@ -42,7 +42,7 @@
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="FJO-Hx-4yB">
                                 <rect key="frame" x="146" y="318.5" width="83" height="30"/>
-                                <state key="normal" title="Start Import"/>
+                                <state key="normal" title="Select export.xml"/>
                                 <connections>
                                     <action selector="start:" destination="BYZ-38-t0r" eventType="touchUpInside" id="XbE-HH-k9s"/>
                                 </connections>
@@ -50,15 +50,7 @@
                             <textView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" textAlignment="natural" translatesAutoresizingMaskIntoConstraints="NO" id="GXk-ob-zS4">
                                 <rect key="frame" x="20" y="398.5" width="335" height="248.5"/>
                                 <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                <string key="text">To import your own values, get an export.xml file from a device containing health data and replace the one added to this project:
-
-1. Open Health app
-2. Tap your avatar in the top-right corner
-3. Tap Export All Health Data
-4. Airdrop the exported file to your Mac
-5. Replace the export.xml file in the project
-
-Not all HealthKit record types are fully supported.</string>
+                                <string key="text">Select the uncompressed export.xml from Files. Allow HealthKit write access, then keep this app open while it imports. Records are saved in batches. Unsupported or rejected records are counted as skipped. All processing stays on this device.</string>
                                 <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                 <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
                             </textView>

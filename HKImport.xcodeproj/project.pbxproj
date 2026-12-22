@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		1D50BFCA2D1B1CDE008E4E84 /* ExceptionCatcher in Frameworks */ = {isa = PBXBuildFile; productRef = 1D50BFC92D1B1CDE008E4E84 /* ExceptionCatcher */; };
-		4C7D60331FC178FC00BD7FC1 /* export.xml in Resources */ = {isa = PBXBuildFile; fileRef = 4C7D60321FC178FC00BD7FC1 /* export.xml */; };
 		4C8B9FD31FB1D757007C2D4F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C8B9FD21FB1D757007C2D4F /* AppDelegate.swift */; };
 		4C8B9FD51FB1D757007C2D4F /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C8B9FD41FB1D757007C2D4F /* ViewController.swift */; };
 		4C8B9FD81FB1D757007C2D4F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4C8B9FD61FB1D757007C2D4F /* Main.storyboard */; };
@@ -33,7 +32,6 @@
 
 /* Begin PBXFileReference section */
 		1DBCE6782D19D2EC00A18A24 /* HKImportTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HKImportTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		4C7D60321FC178FC00BD7FC1 /* export.xml */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = export.xml; sourceTree = "<group>"; };
 		4C8B9FCF1FB1D757007C2D4F /* HKImport.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HKImport.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4C8B9FD21FB1D757007C2D4F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		4C8B9FD41FB1D757007C2D4F /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
@@ -122,7 +120,6 @@
 		4D280C19247B80D500D9162E /* Data */ = {
 			isa = PBXGroup;
 			children = (
-				4C7D60321FC178FC00BD7FC1 /* export.xml */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -235,7 +232,6 @@
 				4C8B9FE01FB1D757007C2D4F /* LaunchScreen.storyboard in Resources */,
 				4C8B9FDD1FB1D757007C2D4F /* Assets.xcassets in Resources */,
 				4C8B9FD81FB1D757007C2D4F /* Main.storyboard in Resources */,
-				4C7D60331FC178FC00BD7FC1 /* export.xml in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -416,7 +412,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -470,7 +466,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -494,7 +490,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.entire.hkimport;
 				PRODUCT_NAME = HKImport;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -513,7 +509,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.entire.hkimport;
 				PRODUCT_NAME = HKImport;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};

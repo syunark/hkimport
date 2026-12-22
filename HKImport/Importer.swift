@@ -67,6 +67,9 @@ class Importer: NSObject, XMLParserDelegate {
 
     var cutDate: Date?
     var allSamples: [HKSample] = []
+    var streaming = false
+    private(set) var savedCount = 0
+    var progress: ((Int, Int) -> Void)?
     var authorizedTypes: [HKSampleType: Bool] = [:]
     var readCount = 0
     var insideCorrelation = false
@@ -74,7 +77,11 @@ class Importer: NSObject, XMLParserDelegate {
     var readCounterLabel: UILabel?
     var writeCounterLabel: UILabel?
     var numberFormatter = NumberFormatter(locale: .current, numberStyle: .decimal)
-    var dateFormatter = DateFormatter(dateFormat: "yyyy-MM-dd HH:mm:ss Z")
+    var dateFormatter: DateFormatter = {
+        let formatter = DateFormatter(dateFormat: "yyyy-MM-dd HH:mm:ss Z")
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter
+    }()
 
     convenience init(completion: @escaping () -> Void) {
         self.init()
@@ -115,22 +122,22 @@ class Importer: NSObject, XMLParserDelegate {
     }
 
     fileprivate func parseRecordFromAttributes(_ attributeDict: [String: String]) {
-        currentRecord.type = attributeDict["type"]!
+        currentRecord.type = attributeDict["type"] ?? ""
         currentRecord.value = Importer.parseRecordValue(attributeDict["value"], type: attributeDict["type"])
         currentRecord.unit = attributeDict["unit"] ?? ""
         currentRecord.sourceName = attributeDict["sourceName"] ?? ""
         currentRecord.sourceVersion = attributeDict["sourceVersion"]
         currentRecord.deviceString = attributeDict["device"]
-        if let date = dateFormatter.date(from: attributeDict["startDate"]!) {
+        if let date = dateFormatter.date(from: attributeDict["startDate"] ?? "") {
             currentRecord.startDate = date
         }
-        if let date = dateFormatter.date(from: attributeDict["endDate"]!) {
+        if let date = dateFormatter.date(from: attributeDict["endDate"] ?? "") {
             currentRecord.endDate = date
         }
         if currentRecord.startDate >  currentRecord.endDate {
             currentRecord.startDate = currentRecord.endDate
         }
-        if let date = dateFormatter.date(from: attributeDict["creationDate"]!) {
+        if let date = dateFormatter.date(from: attributeDict["creationDate"] ?? "") {
             currentRecord.creationDate = date
         }
     }
@@ -247,17 +254,18 @@ class Importer: NSObject, XMLParserDelegate {
             if Constants.loggingEnabled {
                 os_log("Record: %@", currentRecord.description)
             }
-            DispatchQueue.main.async {
-                self.readCounterLabel?.text = "\(self.readCount)"
+            if !streaming {
+                DispatchQueue.main.async { self.readCounterLabel?.text = "\(self.readCount)" }
             }
             if self.cutDate == nil || currentRecord.startDate > cutDate! {
-                saveRecord(item: currentRecord, withSuccess: {}, failure: {
-                    if Constants.loggingEnabled {
-                        os_log("fail to process record")
-                    }
-                })
+                // HealthKit can raise Objective-C exceptions for unknown units/types.
+                _ = try? ExceptionCatcher.catch {
+                    self.saveRecord(item: self.currentRecord, withSuccess: {}, failure: {})
+                }
+                if streaming && allSamples.count >= 500 { flushStreamingBatch() }
             }
             currentRecord = HealthRecord.init()
+            if streaming && readCount % 500 == 0 { progress?(readCount, savedCount) }
         }
     }
 
@@ -300,10 +308,10 @@ class Importer: NSObject, XMLParserDelegate {
             metadata?["HKImportOriginalDeviceString"] = deviceString
         }
 
-        let unit = HKUnit.init(from: item.unit!)
-        let quantity = HKQuantity(unit: unit, doubleValue: item.value)
         var hkSample: HKSample?
         if let type = HKQuantityType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: item.type)) {
+            guard let unitString = item.unit, !unitString.isEmpty else { failureBlock(); return }
+            let quantity = HKQuantity(unit: HKUnit(from: unitString), doubleValue: item.value)
             hkSample = HKQuantitySample.init(
                 type: type,
                 quantity: quantity,
@@ -346,6 +354,36 @@ class Importer: NSObject, XMLParserDelegate {
         } else {
             failureBlock()
         }
+    }
+
+    // Called only from the background parsing queue. Bound memory and isolate bad records.
+    func flushStreamingBatch() {
+        guard !allSamples.isEmpty else { return }
+        let batch = allSamples
+        allSamples.removeAll(keepingCapacity: true)
+        savedCount += saveBatchSynchronously(batch)
+        progress?(readCount, savedCount)
+    }
+
+    private func saveBatchSynchronously(_ samples: [HKSample]) -> Int {
+        guard !samples.isEmpty, let store = healthStore else { return 0 }
+        let done = DispatchSemaphore(value: 0)
+        var succeeded = false
+        do {
+            try ExceptionCatcher.catch {
+                store.save(samples) { success, _ in
+                    succeeded = success
+                    done.signal()
+                }
+            }
+            done.wait()
+        } catch {
+            succeeded = false
+        }
+        if succeeded { return samples.count }
+        guard samples.count > 1 else { return 0 }
+        let middle = samples.count / 2
+        return saveBatchSynchronously(Array(samples[..<middle])) + saveBatchSynchronously(Array(samples[middle...]))
     }
 
     func saveAllSamples() {
