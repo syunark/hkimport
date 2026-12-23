@@ -1,0 +1,32 @@
+version: 2.1
+jobs:
+  build-ipa:
+    macos:
+      xcode: "26.6.0"
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Build for physical iOS devices
+          command: |
+            set -euo pipefail
+            xcodebuild -version
+            xcodebuild -project HKImport.xcodeproj -scheme HKImport -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" ENABLE_USER_SCRIPT_SANDBOXING=NO build
+      - run:
+          name: Package IPA for re-signing
+          command: |
+            set -euo pipefail
+            mkdir -p Payload
+            cp -R build/Build/Products/Release-iphoneos/HKImport.app Payload/
+            codesign --force --sign - --entitlements HKImport/HKImport.entitlements Payload/HKImport.app
+            codesign -d --entitlements :- Payload/HKImport.app
+            mkdir -p artifacts
+            zip -qry artifacts/HKImport.ipa Payload
+            unzip -t artifacts/HKImport.ipa
+      - store_artifacts:
+          path: artifacts/HKImport.ipa
+          destination: HKImport.ipa
+workflows:
+  build:
+    jobs:
+      - build-ipa
